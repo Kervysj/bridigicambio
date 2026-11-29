@@ -47,7 +47,7 @@ h2{font-size:16px;color:var(--deep);margin:0 0 4px}
 .steps{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;line-height:1.45;margin:9px 0}
 .steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--fresh);color:var(--deep);font-weight:700;display:grid;place-items:center;font-size:12px}
 .okbox .st{margin:6px 0}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
 .seg button{border:0;background:transparent;border-radius:10px;padding:11px 6px;font:600 13px Poppins,sans-serif;color:var(--muted);cursor:pointer}.seg button.on{background:var(--deep);color:#fff}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{border:1px solid #dce4ce;background:#fff;border-radius:10px;padding:10px 4px;font:600 13px Poppins,sans-serif;color:var(--deep);cursor:pointer}.seg3 button.on{background:var(--fresh);border-color:var(--fresh)}
 .result .eq{margin-top:6px;font-weight:600;color:var(--deep)}
@@ -59,7 +59,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
 <div class="notice hidden" id="off"><span id="offTxt"></span><a class="btn wa" id="offWa" target="_blank" rel="noopener" href="#" style="margin-top:10px">☏ Escribir por WhatsApp</a></div>
 
 <div id="app">
-<div class="seg hidden" id="seg"><button class="on" data-v="main">Cambiar</button><button data-v="bcv">Cotizar en $ BCV</button></div>
+<div class="seg hidden" id="seg"><button class="on" data-v="main">Cambiar</button><button data-v="bcv">Cotizar en $ BCV</button><button data-v="digital">Cotizar en $ digital</button></div>
 <section class="card" id="cardMain">
   <div class="muted" id="upd">Cargando tasas…</div>
   <div class="grid2">
@@ -78,7 +78,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
 </section>
 
 <section class="card hidden" id="cardBcv">
-  <h2>Cotizar en $ BCV</h2>
+  <h2 id="qTitle">Cotizar en $ BCV</h2>
   <div class="muted" id="qInfo"></div>
   <label><span class="pill">Ruta</span></label><select id="qRoute"></select>
   <label>El monto está en</label>
@@ -147,6 +147,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
 <div class="grid2"><div><label>Abre</label><div class="tp" id="eIni"></div></div><div><label>Cierra</label><div class="tp" id="eFin"></div></div></div>
 <label>Minutos que dura la tasa en pantalla</label><input id="eTtl" type="number" min="1" max="120">
 <label>Dólar BCV (Bs por 1 $) · lo usa «Cotizar en $ BCV»</label><input id="eBcv" type="number" step="0.0001">
+<label>Dólar digital (R$ por 1 $) · lo usa «Cotizar en $ digital»</label><input id="eDig" type="number" step="0.0001">
 <h2 style="margin-top:16px">Tasas y monedas</h2>
 <div class="muted">Para una moneda nueva, toca «+ Agregar tasa» y escribe su nombre (ej. EUR). ⇄ crea la tasa inversa.<br><b>Multiplicar:</b> 1 origen = tasa destino. <b>Dividir:</b> tasa origen = 1 destino.</div>
 <div id="rows"></div>
@@ -260,10 +261,10 @@ d.append(l1,l2,lb,l3);box.append(d)})}
 $('addRow').onclick=()=>{rows.push({active:true,from:'',to:'',rate:'',op:'mul',min:0,bRate:'',bFrom:''});drawRows();$('rows').lastElementChild.querySelector('.l1 input:nth-of-type(2)')?.focus()};
 $('loginBtn').onclick=async()=>{pin=$('adminPin').value;$('loginStatus').textContent='Entrando…';
 try{const d=await post({action:'admin_load',pin});if(!d.ok)throw Error(d.error);
-rows=d.rows.map(r=>({...r,bRate:r.bRate||'',bFrom:r.bFrom||''}));$('eModo').value=d.modo;setTp('eIni',d.ini);setTp('eFin',d.fin);$('eTtl').value=d.ttl;$('eBcv').value=d.bcv||'';drawRows();$('loginArea').classList.add('hidden');$('adminArea').classList.remove('hidden')}
+rows=d.rows.map(r=>({...r,bRate:r.bRate||'',bFrom:r.bFrom||''}));$('eModo').value=d.modo;setTp('eIni',d.ini);setTp('eFin',d.fin);$('eTtl').value=d.ttl;$('eBcv').value=d.bcv||'';$('eDig').value=d.digital||'';drawRows();$('loginArea').classList.add('hidden');$('adminArea').classList.remove('hidden')}
 catch(e){$('loginStatus').textContent=e.message}};
 $('saveAll').onclick=async()=>{$('saveStatus').textContent='Guardando…';
-try{const d=await post({action:'admin_save',pin,data:{modo:$('eModo').value,ini:getTp('eIni'),fin:getTp('eFin'),ttl:Number($('eTtl').value),bcv:Number($('eBcv').value)||0,rows:rows.map(r=>({...r,rate:Number(r.rate),min:Number(r.min)||0,bRate:Number(r.bRate)||0,bFrom:Number(r.bFrom)||0}))}});
+try{const d=await post({action:'admin_save',pin,data:{modo:$('eModo').value,ini:getTp('eIni'),fin:getTp('eFin'),ttl:Number($('eTtl').value),bcv:Number($('eBcv').value)||0,digital:Number($('eDig').value)||0,rows:rows.map(r=>({...r,rate:Number(r.rate),min:Number(r.min)||0,bRate:Number(r.bRate)||0,bFrom:Number(r.bFrom)||0}))}});
 if(!d.ok)throw Error(d.error);$('saveStatus').textContent='✅ Guardado. La web ya está actualizada.';await reload()}
 catch(e){$('saveStatus').textContent='⚠️ '+e.message}};
 
@@ -277,30 +278,44 @@ const off=!d.active||!d.rates.length;$('off').classList.toggle('hidden',!off);$(
 if(off){clearInterval(tTimer);const city=(d.zona||'').split('/').pop().replace(/_/g,' ');
 $('offTxt').textContent=d.reason==='hours'?'🌙 Estamos fuera de horario. Atendemos de '+d.hours.split(' a ').map(to12).join(' a ')+(city?' (hora de '+city+')':'')+'. Escríbenos por WhatsApp y te atenderemos apenas abramos.':'🔧 Estamos actualizando las tasas. Escríbenos por WhatsApp y te cotizamos al instante.';
 $('offWa').href=d.whatsapp?waLink('Hola Bridigistore, quiero hacer un cambio.'):'#';$('offWa').classList.toggle('hidden',!d.whatsapp);return}
-$('upd').textContent='Última actualización: '+(d.updated||'—')+(d.bcv?' · Dólar BCV: '+fmt(d.bcv)+' Bs':'');renderList();fillFrom();startTtl();bcvInit()}
+$('upd').textContent='Última actualización: '+(d.updated||'—')+(d.bcv?' · Dólar BCV: '+fmt(d.bcv)+' Bs':'')+(d.digital?' · Dólar digital: R$ '+fmt(d.digital):'');renderList();fillFrom();startTtl();bcvInit()}
 
 
-/* ---------- COTIZAR EN $ BCV ---------- */
-// Misma lógica de tasas que la calculadora principal (incluye bonus). Bolívares = códigos VES, VEF, VE, BS...
+/* ---------- COTIZAR EN $ BCV / $ DIGITAL ---------- */
+// Misma lógica de tasas que la calculadora principal (incluye bonus).
+// BCV: moneda local = bolívares (VES, VEF, VE, BS...). Digital: moneda local = reales (BR, BRL, R$...).
 const isBs=c=>/^(VES|VEF|VE|BS|BSS|BSF)$/i.test(String(c||'').trim());
+const isBr=c=>/^(BR|BRL|R\$|REAL|REAIS)$/i.test(String(c||'').trim());
+const QM={
+ bcv:{name:'$ BCV',key:'bcv',is:isBs,title:'Cotizar en $ BCV',info:v=>'Dólar BCV: '+fmt(v)+' Bs',miss:'⚠️ Falta el dólar BCV. Escríbelo en el panel admin 🔒.',copy:(b,l)=>'≈ $'+fmt(b)+' BCV (dólar BCV: '+fmt(l)+' Bs)'},
+ digital:{name:'$ digital',key:'digital',is:isBr,title:'Cotizar en $ digital',info:v=>'Dólar digital: R$ '+fmt(v)+' por 1 $',miss:'⚠️ Falta el dólar digital. Escríbelo en el panel admin 🔒.',copy:(b,l)=>'≈ $'+fmt(b)+' digital (dólar digital: R$ '+fmt(l)+' por 1 $)'}
+};
+let qMode='bcv';
+const qRoutes=m=>D.rates.filter(r=>QM[m].is(r.from)!==QM[m].is(r.to));
 const qInv=(r,y)=>r.op==='mul'?y/r.rate:y*r.rate;
 const qUp=v=>Math.ceil(v*100-1e-7)/100,qDn=v=>Math.floor(v*100+1e-7)/100;
 const qIn=(r,a)=>hasB(r)&&a>=r.bFrom?{...r,rate:r.bRate,bonus:true}:r;
 const qOut=(r,y)=>{if(hasB(r)){const b={...r,rate:r.bRate,bonus:true};if(qInv(b,y)>=r.bFrom)return b}return r};
 let qU='usd',qLast=null;
 const qFind=()=>D.rates.find(r=>r.from+'|'+r.to===$('qRoute').value);
-function showView(v){$('cardMain').classList.toggle('hidden',v!=='main');$('cardBcv').classList.toggle('hidden',v!=='bcv');
+function fillRoutes(){const rs=qRoutes(qMode),old=$('qRoute').value;
+ $('qRoute').innerHTML=rs.map(r=>'<option value="'+r.from+'|'+r.to+'">'+r.from+' → '+r.to+'</option>').join('');
+ if(rs.some(r=>r.from+'|'+r.to===old))$('qRoute').value=old}
+function showView(v){const q=v==='bcv'||v==='digital';if(q&&qMode!==v){qMode=v;fillRoutes()}
+$('cardMain').classList.toggle('hidden',q);$('cardBcv').classList.toggle('hidden',!q);
 document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 function qClear(w){['qR1','qR2'].forEach(i=>$(i).textContent='—');$('qEq').textContent='';$('qRate').textContent='';$('qMin').textContent='';$('qWarn').textContent=w||'';qLast=null}
 function qCalc(){
+ const M=QM[qMode];
+ $('qTitle').textContent=M.title;$('qUnit').children[0].textContent=M.name;
  document.querySelectorAll('#qUnit button').forEach(b=>b.classList.toggle('on',b.dataset.u===qU));
- const r0=qFind(),bcv=Number(D.bcv)||0,amt=Number($('qAmt').value)||0;
- $('qInfo').textContent=bcv>0?'Dólar BCV: '+fmt(bcv)+' Bs':'';
+ const r0=qFind(),bcv=Number(D[M.key])||0,amt=Number($('qAmt').value)||0;
+ $('qInfo').textContent=bcv>0?M.info(bcv):'';
  if(!r0)return qClear();
- const bsTo=isBs(r0.to),oth=bsTo?r0.from:r0.to,bsc=bsTo?r0.to:r0.from;
+ const bsTo=M.is(r0.to),oth=bsTo?r0.from:r0.to,bsc=bsTo?r0.to:r0.from;
  $('qUnit').children[1].textContent=bsc;$('qUnit').children[2].textContent=oth;
- $('qLabel').textContent=qU==='cur'?(bsTo?'Monto que quieres enviar ('+oth+')':'Monto que quieres recibir ('+oth+')'):(bsTo?'Monto que quieres que lleguen ('+(qU==='usd'?'$ BCV':bsc)+')':'Monto que quieres enviar ('+(qU==='usd'?'$ BCV':bsc)+')');
- if(qU==='usd'&&!(bcv>0))return qClear('⚠️ Falta el dólar BCV. Escríbelo en el panel admin 🔒.');
+ $('qLabel').textContent=qU==='cur'?(bsTo?'Monto que quieres enviar ('+oth+')':'Monto que quieres recibir ('+oth+')'):(bsTo?'Monto que quieres que lleguen ('+(qU==='usd'?M.name:bsc)+')':'Monto que quieres enviar ('+(qU==='usd'?M.name:bsc)+')');
+ if(qU==='usd'&&!(bcv>0))return qClear(M.miss);
  if(!(amt>0))return qClear();
  const bs=qU==='usd'?amt*bcv:qU==='bs'?amt:null;
  let r=r0,send,recv;
@@ -308,22 +323,24 @@ function qCalc(){
  else{if(bs!=null){send=bs;r=qIn(r0,send);recv=qDn(calcOut(r,send))}else{recv=amt;r=qOut(r0,recv);send=qUp(qInv(r,recv))}}
  const bsAmt=bsTo?recv:send;
  $('qR1').textContent=fmt(send)+' '+r.from;$('qR2').textContent=fmt(recv)+' '+r.to;
- $('qEq').textContent=bcv>0?'≈ $'+fmt(bsAmt/bcv)+' BCV · '+fmt(bsAmt)+' '+bsc:'';
+ $('qEq').textContent=bcv>0?'≈ $'+fmt(bsAmt/bcv)+' '+M.name.replace('$ ','')+' · '+fmt(bsAmt)+' '+bsc:'';
  $('qRate').textContent='Tasa: '+rateText(r)+(r.bonus?' 🎁':'');
  const low=send<(r.min||0);$('qMin').textContent=r.min>0?'Mínimo: '+fmt(r.min)+' '+r.from:'';
  $('qWarn').textContent=low?'⚠️ Este monto está por debajo del mínimo ('+fmt(r.min)+' '+r.from+').':'';
- qLast={r,send,recv,bsAmt,bcv};
+ qLast={r,send,recv,bsAmt,bcv,mode:qMode};
 }
 function bcvInit(){
- const rs=D.rates.filter(r=>isBs(r.from)!==isBs(r.to)),old=$('qRoute').value;
- $('qRoute').innerHTML=rs.map(r=>'<option value="'+r.from+'|'+r.to+'">'+r.from+' → '+r.to+'</option>').join('');
- if(rs.some(r=>r.from+'|'+r.to===old))$('qRoute').value=old;
- $('seg').classList.toggle('hidden',!rs.length);if(!rs.length)showView('main');
+ const has={bcv:qRoutes('bcv').length>0,digital:qRoutes('digital').length>0};
+ document.querySelectorAll('#seg button[data-v]').forEach(b=>{if(b.dataset.v!=='main')b.classList.toggle('hidden',!has[b.dataset.v])});
+ const any=has.bcv||has.digital;$('seg').classList.toggle('hidden',!any);
+ if(!has[qMode]){const alt=has.bcv?'bcv':has.digital?'digital':null;if(alt){qMode=alt;}}
+ fillRoutes();
+ if(!any||(!$('cardBcv').classList.contains('hidden')&&!has[qMode]))showView('main');
  qCalc()}
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{showView(b.dataset.v);if(b.dataset.v==='bcv')qCalc()});
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{showView(b.dataset.v);if(b.dataset.v!=='main')qCalc()});
 document.querySelectorAll('#qUnit button').forEach(b=>b.onclick=()=>{qU=b.dataset.u;qCalc()});
 $('qRoute').onchange=qCalc;$('qAmt').oninput=qCalc;
-$('qCopy').onclick=()=>{if(!qLast)return;const q=qLast,t='Cotización Bridigistore\nEnvías: '+fmt(q.send)+' '+q.r.from+'\nRecibes: '+fmt(q.recv)+' '+q.r.to+'\nTasa: '+rateText(q.r)+(q.r.bonus?' 🎁 Bonus':'')+(q.bcv>0?'\n≈ $'+fmt(q.bsAmt/q.bcv)+' BCV (dólar BCV: '+fmt(q.bcv)+' Bs)':'');
+$('qCopy').onclick=()=>{if(!qLast)return;const q=qLast,t='Cotización Bridigistore\nEnvías: '+fmt(q.send)+' '+q.r.from+'\nRecibes: '+fmt(q.recv)+' '+q.r.to+'\nTasa: '+rateText(q.r)+(q.r.bonus?' 🎁 Bonus':'')+(q.bcv>0?'\n'+QM[q.mode].copy(q.bsAmt/q.bcv,q.bcv):'');
  navigator.clipboard?.writeText(t).then(()=>toast('Copiado')).catch(()=>toast('No se pudo copiar'))};
 $('qGo').onclick=()=>{if(!qLast)return;const q=qLast;$('from').value=q.r.from;fillTo();$('to').value=q.r.to;$('amount').value=q.send;calc();showView('main');$('go').click()};
 
