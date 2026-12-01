@@ -52,6 +52,22 @@ h2{font-size:16px;color:var(--deep);margin:0 0 4px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{border:1px solid #dce4ce;background:#fff;border-radius:10px;padding:10px 4px;font:600 13px Poppins,sans-serif;color:var(--deep);cursor:pointer}.seg3 button.on{background:var(--fresh);border-color:var(--fresh)}
 .result .eq{margin-top:6px;font-weight:600;color:var(--deep)}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
+/* ---- Panel admin: ajuste para teléfonos (solo afecta dentro del modal) ---- */
+.mbox{overflow-x:hidden}
+.mbox input,.mbox select{min-width:0;font-size:16px}
+.hrs{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.hrs .hb{background:#f7f9f0;border:1px solid var(--line);border-radius:12px;padding:2px 12px 12px}
+.hrs .tp{grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hrs .tp select{padding:11px 6px;text-align:center;text-align-last:center}
+.row>div>*{min-width:0}
+.row input,.row select{font-size:14px}
+@media (max-width:440px){
+.modal{padding:8px}.mbox{padding:14px}
+.row .l2{grid-template-columns:1fr 1fr}
+.row .l2 select{grid-column:1/-1;order:3}
+.row .lb div{grid-template-columns:1fr}
+.row .l3{flex-direction:column}
+}
 </style></head>
 <body><div class="wrap">
 <header><img src="logo.svg" alt="Bridigistore"><span style="display:flex;gap:6px"><a class="btn wa small" id="waTop" href="#">☏ WhatsApp</a><button class="btn light small" id="openAdmin" title="Admin">🔒</button></span></header>
@@ -102,7 +118,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
 <li><span><b>Envía el pedido por WhatsApp.</b> Te responderemos con nuestros datos para que hagas tu transferencia.</span></li>
 <li><span><b>Envía el comprobante</b> de tu pago. Lo verificamos y enviamos tu dinero en <span class="etaTxt">10 a 18 minutos</span>.</span></li>
 </ol></section>
-<section class="card"><h2>Tasas</h2><div class="muted">Se actualizan desde Google Sheets.<span id="bLegend" class="hidden"> 🎁 = bonus: entre más cambias, mejor tasa.</span></div><div class="rates" id="list"></div></section>
+<section class="card"><h2>Tasas</h2><div class="muted">Se actualizan desde Google Sheets.<span id="bLegend" class="hidden"> 🎁 = tasa especial: entre más cambias, mejor tasa.</span></div><div class="rates" id="list"></div></section>
 
 <section class="card hidden" id="form">
   <h2>Datos para recibir tu dinero</h2>
@@ -144,7 +160,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:16px}
 <div id="adminArea" class="hidden">
 <label>Estado de la calculadora</label>
 <select id="eModo"><option value="AUTO">Automático (según horario)</option><option value="ABIERTO">Abierta ahora (ignora el horario)</option><option value="CERRADO">Cerrada ahora</option></select>
-<div class="grid2"><div><label>Abre</label><div class="tp" id="eIni"></div></div><div><label>Cierra</label><div class="tp" id="eFin"></div></div></div>
+<div class="hrs"><div class="hb"><label>🟢 Abre</label><div class="tp" id="eIni"></div></div><div class="hb"><label>🔴 Cierra</label><div class="tp" id="eFin"></div></div></div>
 <label>Minutos que dura la tasa en pantalla</label><input id="eTtl" type="number" min="1" max="120">
 <label>Dólar BCV (Bs por 1 $) · lo usa «Cotizar en $ BCV»</label><input id="eBcv" type="number" step="0.0001">
 <label>Dólar digital (R$ por 1 $) · lo usa «Cotizar en $ digital»</label><input id="eDig" type="number" step="0.0001">
@@ -185,9 +201,9 @@ $('to').innerHTML=ts.map(t=>'<option>'+t+'</option>').join('');if(ts.includes(ol
 function calc(){const r=cur(),a=Number($('amount').value)||0;
 if(!r){$('res').textContent='—';$('resFrom').textContent='—';$('rateTxt').textContent='';$('minTxt').textContent='';$('bonusBox').classList.add('hidden');return}
 $('resFrom').textContent=fmt(a)+' '+r.from;$('res').textContent=fmt(calcOut(r,a))+' '+r.to;
-$('rateTxt').textContent='Tasa: '+rateText(r)+(r.bonus?' 🎁':'');const bb=$('bonusBox');bb.classList.toggle('hidden',!hasB(r));bb.classList.toggle('on',!!r.bonus);bb.textContent=r.bonus?'🎉 ¡Bonus desbloqueado! Tu cambio ya tiene tasa mejorada.':'🔥 ¡Bonus disponible! Entre más cambias, mejor es tu tasa. ¡Sube tu monto y desbloquéalo!';$('minTxt').textContent=r.min>0?'Mínimo: '+fmt(r.min)+' '+r.from:'';updSum()}
+$('rateTxt').textContent='Tasa: '+rateText(r)+(r.bonus?' 🎁':'');const bb=$('bonusBox');bb.classList.toggle('hidden',!hasB(r));bb.classList.toggle('on',!!r.bonus);bb.textContent=r.bonus?'🎉 ¡Tasa especial desbloqueada! Tu cambio ya tiene tasa mejorada.':'🔥 ¡Tasa especial disponible! Entre más cambias, mejor es tu tasa. ¡Sube tu monto y desbloquéalo!';$('minTxt').textContent=r.min>0?'Mínimo: '+fmt(r.min)+' '+r.from:'';updSum()}
 function updSum(){const r=cur(),a=Number($('amount').value)||0;if(!r)return;
-$('sum').innerHTML='';[['📤 Debes transferir',fmt(a)+' '+r.from],['📥 Recibirás',fmt(calcOut(r,a))+' '+r.to],['📊 Tasa',rateText(r)+(r.bonus?' 🎁 Bonus':'')]].forEach(x=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=x[1];d.append(x[0]+': ',b);$('sum').append(d)})}
+$('sum').innerHTML='';[['📤 Debes transferir',fmt(a)+' '+r.from],['📥 Recibirás',fmt(calcOut(r,a))+' '+r.to],['📊 Tasa',rateText(r)+(r.bonus?' 🎁 Tasa especial':'')]].forEach(x=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=x[1];d.append(x[0]+': ',b);$('sum').append(d)})}
 // Ejemplos que cambian según el método elegido
 const EX={
 'Transferencia bancaria':{bank:'Ej: Banesco · Banco de Venezuela · Mercantil · Itaú',acc:'5. Número de cuenta *',ph:'Ej: 01340123456789012345',hint:'Venezuela: 20 dígitos, sin espacios ni guiones. Cópialo desde la app de tu banco para no equivocarte.'},
@@ -203,7 +219,7 @@ function renderList(){$('list').replaceChildren(...D.rates.map(r=>{const d=docum
 
 // Mensaje bonito: se arma AQUÍ en el navegador, así nunca depende de que el servidor responda bien.
 function buildMsg(id,d,r,recv){return ['🟢 *NUEVO PEDIDO'+(id?' '+id:'')+'*','',
-'💵 *Envía:* '+fmt(d.amount)+' '+r.from,'💱 *Recibe:* '+recv,'📊 *Tasa:* '+rateText(r)+(r.bonus?' 🎁 BONUS':''),'⏱ *Cotizado a las:* '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+' (válido '+(D.ttl||15)+' min)','',
+'💵 *Envía:* '+fmt(d.amount)+' '+r.from,'💱 *Recibe:* '+recv,'📊 *Tasa:* '+rateText(r)+(r.bonus?' 🎁 TASA ESPECIAL':''),'⏱ *Cotizado a las:* '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+' (válido '+(D.ttl||15)+' min)','',
 '🏦 *DATOS PARA RECIBIR EL DINERO*','Método: '+d.method,'Banco: '+(d.bank||'-'),'Cuenta / Teléfono / PIX: '+d.account,'Documento: '+d.document,'Titular: '+d.holder,'',
 '👤 *Cliente:* '+d.clientName+' · '+d.clientPhone,d.note?'📝 Nota: '+d.note:''].join('\n')}
 
@@ -226,7 +242,7 @@ finally{b.disabled=false;b.textContent='Enviar pedido'}};
 $('from').onchange=fillTo;$('to').onchange=calc;$('amount').oninput=calc;
 $('go').onclick=()=>{pickMethod();updSum();$('form').classList.remove('hidden');$('form').scrollIntoView({behavior:'smooth'})};
 $('copy').onclick=()=>{const r=cur();if(!r)return;const a=Number($('amount').value)||0;
-const t='Cotización Bridigistore\nEnvías: '+fmt(a)+' '+r.from+'\nRecibes: '+fmt(calcOut(r,a))+' '+r.to+'\nTasa: '+rateText(r)+(r.bonus?' 🎁 Bonus':'');
+const t='Cotización Bridigistore\nEnvías: '+fmt(a)+' '+r.from+'\nRecibes: '+fmt(calcOut(r,a))+' '+r.to+'\nTasa: '+rateText(r)+(r.bonus?' 🎁 Tasa especial':'');
 navigator.clipboard?.writeText(t).then(()=>toast('Copiado')).catch(()=>toast('No se pudo copiar'))};
 $('waTop').onclick=e=>{e.preventDefault();if(!D.whatsapp)return toast('Falta el WhatsApp en la hoja Config');window.open(waLink('Hola Bridigistore, deseo consultar una cotización.'),'_blank','noopener')};
 
@@ -256,7 +272,7 @@ const l2=document.createElement('div');l2.className='l2';l2.append(inp('rate','T
 const inv=document.createElement('button');inv.textContent='⇄ Crear inversa';inv.onclick=()=>{rows.splice(i+1,0,{active:true,from:r.to,to:r.from,rate:r.rate,op:r.op==='mul'?'div':'mul',min:0,bRate:'',bFrom:''});drawRows()};
 const del=document.createElement('button');del.className='del';del.textContent='🗑 Borrar';del.onclick=()=>{rows.splice(i,1);drawRows()};
 const l3=document.createElement('div');l3.className='l3';l3.append(inv,del);
-const lb=document.createElement('div');lb.className='lb';const bt=document.createElement('b');bt.textContent='🎁 Bonus (opcional): tasa mejorada para montos grandes';const bg=document.createElement('div');bg.append(inp('bRate','Tasa bonus','number'),inp('bFrom','Aplica desde (monto ≥)','number'));const bs=document.createElement('small');bs.textContent='Si el cliente envía ese monto (en moneda de origen) o más, se usa la tasa bonus. Vacío = sin bonus.';lb.append(bt,bg,bs);
+const lb=document.createElement('div');lb.className='lb';const bt=document.createElement('b');bt.textContent='🎁 Tasa especial (opcional): tasa mejorada para montos grandes';const bg=document.createElement('div');bg.append(inp('bRate','Tasa especial','number'),inp('bFrom','Aplica desde (monto ≥)','number'));const bs=document.createElement('small');bs.textContent='Si el cliente envía ese monto (en moneda de origen) o más, se usa la tasa especial. Vacío = sin tasa especial.';lb.append(bt,bg,bs);
 d.append(l1,l2,lb,l3);box.append(d)})}
 $('addRow').onclick=()=>{rows.push({active:true,from:'',to:'',rate:'',op:'mul',min:0,bRate:'',bFrom:''});drawRows();$('rows').lastElementChild.querySelector('.l1 input:nth-of-type(2)')?.focus()};
 $('loginBtn').onclick=async()=>{pin=$('adminPin').value;$('loginStatus').textContent='Entrando…';
@@ -340,7 +356,7 @@ function bcvInit(){
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{showView(b.dataset.v);if(b.dataset.v!=='main')qCalc()});
 document.querySelectorAll('#qUnit button').forEach(b=>b.onclick=()=>{qU=b.dataset.u;qCalc()});
 $('qRoute').onchange=qCalc;$('qAmt').oninput=qCalc;
-$('qCopy').onclick=()=>{if(!qLast)return;const q=qLast,t='Cotización Bridigistore\nEnvías: '+fmt(q.send)+' '+q.r.from+'\nRecibes: '+fmt(q.recv)+' '+q.r.to+'\nTasa: '+rateText(q.r)+(q.r.bonus?' 🎁 Bonus':'')+(q.bcv>0?'\n'+QM[q.mode].copy(q.bsAmt/q.bcv,q.bcv):'');
+$('qCopy').onclick=()=>{if(!qLast)return;const q=qLast,t='Cotización Bridigistore\nEnvías: '+fmt(q.send)+' '+q.r.from+'\nRecibes: '+fmt(q.recv)+' '+q.r.to+'\nTasa: '+rateText(q.r)+(q.r.bonus?' 🎁 Tasa especial':'')+(q.bcv>0?'\n'+QM[q.mode].copy(q.bsAmt/q.bcv,q.bcv):'');
  navigator.clipboard?.writeText(t).then(()=>toast('Copiado')).catch(()=>toast('No se pudo copiar'))};
 $('qGo').onclick=()=>{if(!qLast)return;const q=qLast;$('from').value=q.r.from;fillTo();$('to').value=q.r.to;$('amount').value=q.send;calc();showView('main');$('go').click()};
 
