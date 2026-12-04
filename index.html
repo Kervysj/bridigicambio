@@ -261,10 +261,18 @@ function pickMethod(){const t=$('to').value.toUpperCase();$('method').value=t===
 function renderList(){$('list').replaceChildren(...D.rates.map(r=>{const d=document.createElement('div');d.textContent=r.from+' → '+r.to+': '+rateText(r)+(hasB(r)?' 🎁':'');return d}));$('bLegend').classList.toggle('hidden',!D.rates.some(hasB))}
 
 // Mensaje bonito: se arma AQUÍ en el navegador, así nunca depende de que el servidor responda bien.
+const solo=v=>String(v).replace(/[\s.\-]/g,'');
+function payLines(d){const doc='Cédula: '+solo(d.document).replace(/^v(?=\d)/i,'');
+if(d.method==='Pago móvil')return ['📲 *PAGO MÓVIL*','Código de banco: '+((String(d.bank).match(/\b0\d{3}\b/)||[d.bank||'-'])[0]),'Teléfono: '+solo(d.account),doc];
+if(d.method==='Transferencia bancaria')return ['🏦 *TRANSFERENCIA*','Número de cuenta: '+solo(d.account),'Nombre: '+d.holder,doc];
+if(d.method==='PIX')return ['🇧🇷 *PIX*',d.account];
+if(d.method==='USDT'){const[w,net]=String(d.bank||'').split(' · ');return ['💰 *USDT*'+(w?' · '+w:''),net?'Red: '+net:'',d.account].filter(Boolean)}
+if(d.method==='Zelle')return ['💵 *ZELLE*',d.account,'Nombre: '+d.holder];
+return ['💳 *DATOS DE PAGO*',d.bank?'Banco: '+d.bank:'','Cuenta: '+d.account,'Nombre: '+d.holder,doc].filter(Boolean)}
 function buildMsg(id,d,r,recv){return ['🟢 *NUEVO PEDIDO'+(id?' '+id:'')+'*','',
 '💵 *Envía:* '+fmt(d.amount)+' '+r.from,'💱 *Recibe:* '+recv,'📊 *Tasa:* '+rateText(r)+(r.bonus?' 🎁 TASA ESPECIAL':''),'⏱ *Cotizado a las:* '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+' (válido '+(D.ttl||15)+' min)','',
-'🏦 *DATOS PARA RECIBIR EL DINERO*','Método: '+d.method,'Banco: '+(d.bank||'-'),'Cuenta / Teléfono / PIX: '+d.account,'Documento: '+d.document,'Titular: '+d.holder,'',
-'👤 *Cliente:* '+d.clientName+' · '+d.clientPhone,d.note?'📝 Nota: '+d.note:''].join('\n')}
+...payLines(d),'',
+'👤 *Cliente:* '+d.clientName+' · '+d.clientPhone,...(d.note?['📝 Nota: '+d.note]:[])].join('\n')}
 
 function showOut(lines,msg,bad){const o=$('out');o.className='okbox'+(bad?' err':'');o.replaceChildren(...lines.map(t=>{const d=document.createElement('div');d.className='st';d.textContent=t;return d}));
 if(!D.whatsapp){const d=document.createElement('div');d.textContent='⚠️ Falta configurar el WhatsApp del negocio (hoja Config, columna VALOR).';o.append(d);return}
@@ -448,6 +456,17 @@ if(on){filled={account:addr,net};$('method').value='USDT';hints();$('bank').valu
 /* Si editan la dirección en el formulario, se vuelve a revisar antes de enviar. */
 const baseSend=$('send').onclick;
 $('send').onclick=e=>{if(filled&&$('method').value==='USDT'&&walletOn()&&!valid(filled.net,$('account').value.trim())){toast('La dirección no coincide con la red '+filled.net);return}return baseSend(e)};
+})();
+</script><script>
+/* ---------- Pago móvil: elegir banco por código ---------- */
+(()=>{const sel=document.createElement('select');sel.id='pmBank';sel.className='hidden';
+sel.add(new Option('Elige el banco…',''));'0102 Banco de Venezuela|0104 Venezolano de Crédito|0105 Mercantil|0108 BBVA Provincial|0114 Bancaribe|0115 Exterior|0128 Caroní|0134 Banesco|0137 Sofitasa|0138 Banco Plaza|0146 Bangente|0151 BFC Fondo Común|0156 100% Banco|0157 DelSur|0163 Banco del Tesoro|0168 Bancrecer|0169 R4|0171 Banco Activo|0172 Bancamiga|0173 Banco Internacional de Desarrollo|0174 Banplus|0175 Banco Digital de los Trabajadores|0177 Banfanb|0178 N58 Banco Digital|0191 BNC Nacional de Crédito'.split('|').forEach(b=>sel.add(new Option(b,b)));$('bank').after(sel);
+const base=hints;let was=false;
+hints=function(){base();const pm=$('method').value==='Pago móvil';
+if(pm!==was){$('bank').value='';sel.value='';was=pm}
+sel.classList.toggle('hidden',!pm);$('bank').classList.toggle('hidden',pm)};
+$('method').onchange=hints;sel.onchange=()=>$('bank').value=sel.value;
+const send=$('send').onclick;$('send').onclick=e=>{if($('method').value==='Pago móvil'&&!$('bank').value){toast('Elige el banco de tu pago móvil');return}return send(e)};
 })();
 </script><script>
 /* ---------- APP INSTALABLE ---------- */
